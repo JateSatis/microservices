@@ -1,0 +1,51 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  passport  Passport?
+  email     String?
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  resumes Resume[]
+
+  @@map("profiles")
+}
+
+model Passport {
+  id         String   @id @default(cuid())
+  profileId  String   @unique
+  profile    Profile  @relation(fields: [profileId], references: [id])
+  series     String
+  number     String
+  issuedBy   String   @map("issued_by")
+  issuedDate DateTime @map("issued_date")
+
+  @@map("passports")
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id])
+  title       String
+  position    String?
+  skills      String[] // JSON-encoded или String[] в PG ≥15
+  description String?
+  experience  Json? // будем хранить как JSON
+  education   Json? // будем хранить как JSON
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("resumes")
+}

@@ -1,0 +1,135 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: jobsearch
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - jobsearch-net
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=auth
+      - JWT_SECRET=your_strong_secret_123
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  profile-service:
+    build: ./profile-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=profile
+      - JWT_SECRET=your_strong_secret_123
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+  job-service:
+    build: ./job-service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=job
+      - JWT_SECRET=your_strong_secret_123
+      - AUTH_SERVICE_URL=http://auth-service:3001
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  application-service:
+    build: ./application-service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=application
+      - JWT_SECRET=your_strong_secret_123
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - JOB_SERVICE_URL=http://job-service:3002
+      - PROFILE_SERVICE_URL=http://profile-service:3003
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  review-service:
+    build: ./review-service
+    ports:
+      - "3005:3005"
+    environment:
+      - PORT=3004
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=review
+      - JWT_SECRET=your_strong_secret_123
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - JOB_SERVICE_URL=http://job-service:3002
+      - APPLICATION_SERVICE_URL=http://application-service:3004
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  mailing-service:
+    build: ./mailing-service
+    ports:
+      - "3006:3006"
+    environment:
+      - PORT=3004
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=mailing
+      - JWT_SECRET=your_strong_secret_123
+      - AUTH_SERVICE_URL=http://auth-service:3001
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  verification-service:
+    build: ./verification-service
+    ports:
+      - "3007:3007"
+    environment:
+      - PORT=3007
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=verification
+      - JWT_SECRET=your_strong_secret_123
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "3008:3008"
+    environment:
+      - PORT=3008
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/jobsearch?schema=notification
+      - JWT_SECRET=your_strong_secret_123
+      - AUTH_SERVICE_URL=http://auth-service:3001
+    depends_on:
+      - db
+    networks:
+      - jobsearch-net
+
+volumes:
+  pgdata:
+
+networks:
+  jobsearch-net:
+    driver: bridge

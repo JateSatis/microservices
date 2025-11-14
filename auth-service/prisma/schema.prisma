@@ -1,0 +1,20 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"] // ← КЛЮЧЕВОЕ!
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  fullName  String   @map("full_name")
+  role      String // "candidate" | "employer"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}

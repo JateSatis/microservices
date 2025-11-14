@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  jobId       String // ID вакансии из job-service
+  resumeId    String // ID резюме из profile-service
+  candidateId String // ID кандидата (из JWT)
+  status      String   @default("pending") // pending, accepted, rejected
+  coverLetter String?  @map("cover_letter")
+  comment     String? // от работодателя
+  appliedAt   DateTime @default(now()) @map("applied_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("applications")
+}

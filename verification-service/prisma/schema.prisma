@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Verification {
+  id              String    @id @default(cuid())
+  userId          String
+  status          String    @default("pending")
+  firstName       String    @map("first_name")
+  lastName        String    @map("last_name")
+  middleName      String?   @map("middle_name")
+  series          String
+  number          String
+  issuedBy        String    @map("issued_by")
+  issuedDate      DateTime  @map("issued_date")
+  citizenship     String
+  verifiedAt      DateTime? @map("verified_at")
+  rejectedAt      DateTime? @map("rejected_at")
+  rejectionReason String?   @map("rejection_reason")
+  externalId      String?   @map("external_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, status])
+  @@index([userId])
+  @@map("verifications")
+}
