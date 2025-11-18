@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import jobRoutes from "./rpites/job.routes";
+import jobRoutes from "./routes/job.routes";
 
 const app = express();
 

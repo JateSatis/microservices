@@ -25,8 +25,8 @@ export const togglePush = async (
 export const registerDevice = async (userId: string, deviceId: string) => {
   return prisma.device.upsert({
     where: { userId_deviceId: { userId, deviceId } },
-    data: { userId, deviceId, pushEnabled: true },
-    pushEnabled: true,
+    create: { userId, deviceId, pushEnabled: true },
+    update: { pushEnabled: true },
     select: { userId: true, deviceId: true, pushEnabled: true },
   });
 };

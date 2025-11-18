@@ -3,6 +3,7 @@
     "target": "es6",
     "module": "commonjs",
     "lib": ["dom", "es6", "es2017", "esnext.asynciterable", "ESNext"],
+    "types": ["node", "jest"],
     "skipLibCheck": true,
     "sourceMap": true,
     "outDir": "./dist",
@@ -25,5 +26,10 @@
     "paths": {}
   },
   "exclude": ["node_modules"],
-  "include": ["./src/**/*.tsx", "./src/**/*.ts", "socketRouter.ts", "../notification-service/src/middleware/validateJwt.ts"]
+  "include": [
+    "./src/**/*.tsx",
+    "./src/**/*.ts",
+    "socketRouter.ts",
+    "../notification-service/src/middleware/validateJwt.ts"
+  ]
 }

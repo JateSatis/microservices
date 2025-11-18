@@ -7,17 +7,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id String @id @unique // ← мы не храним User, но указываем внешнюю связь
+  // Остальные поля не нужны — мы их не будем использовать в job-service напрямую
+  // (всё получаем через auth-service)
+
+  jobs Job[]
+}
+
 model Job {
-  id              String   @id @default(cuid())
-  title           String
-  description     String
-  requirements    String[] // JSON-массив в БД
-  salary          Int
-  currency        String   @default("RUB")
-  location        String
-  employmentType  String   @map("employment_type")
-  employerId      String   // ← связь с пользователем (employer)
-  postedAt        DateTime @default(now()) @map("posted_at")
+  id             String   @id @default(cuid())
+  title          String
+  description    String
+  requirements   String[]
+  salary         Int
+  currency       String   @default("RUB")
+  location       String
+  employmentType String   @map("employment_type")
+  employerId     String
+  postedAt       DateTime @default(now()) @map("posted_at")
+
+  // 🔗 Relation к внешней модели User (через employerId)
+  employer User @relation(fields: [employerId], references: [id])
 
   @@map("jobs")
 }

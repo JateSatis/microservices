@@ -5,6 +5,7 @@ import {
   updatePassportData,
   updateEmailData,
   updatePhoneData,
+	getResumeByIdHandler,
 } from "../controllers/profile.controller";
 import {
   createResumeHandler,

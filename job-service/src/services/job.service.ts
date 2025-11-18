@@ -1,3 +1,4 @@
+import { EmploymentType } from "src/models/Job";
 import prisma from "../config/database";
 import { AuthUser } from "./auth-integration.service";
 
@@ -61,15 +62,15 @@ export const getJobById = async (id: string) => {
 };
 
 export const searchJobs = async (
-  query: string | undefined,
-  location: string | undefined,
-  employmentType: string | undefined,
-  salaryFrom: number | undefined,
-  salaryTo: number | undefined,
-  page: number | undefined,
-  limit: number | undefined
+  query?: string,
+  location?: string,
+  employmentType?: string,
+  salaryFrom?: number,
+  salaryTo?: number,
+  page: number = 1,
+  limit: number = 10
 ) => {
-  const skip = page ? (page - 1) * 10 : 0;
+  const skip = (page - 1) * limit;
   const where: any = {};
 
   if (query) {
@@ -99,9 +100,7 @@ export const searchJobs = async (
         currency: true,
         employmentType: true,
         postedAt: true,
-        employer: {
-          select: { fullName: true },
-        },
+        // employerId: true, // ← можно раскомментировать, если захотите
       },
     }),
     prisma.job.count({ where }),
@@ -110,12 +109,12 @@ export const searchJobs = async (
   const results = jobs.map((job) => ({
     id: job.id,
     title: job.title,
-    companyName: job.employer?.fullName || "Компания",
+    companyName: "Компания", // ← фиксированное значение (можно employerId)
     location: job.location,
     salaryFrom: job.salary,
-    salaryTo: job.salary, // можно добавить range в модели позже
+    salaryTo: job.salary,
     currency: job.currency,
-    employmentType: job.employmentType as any,
+    employmentType: job.employmentType as EmploymentType,
     postedAt: job.postedAt.toISOString(),
   }));
 

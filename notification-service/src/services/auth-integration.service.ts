@@ -1,4 +1,4 @@
-import { authServiceClient } from "src/config/auth";
+import { authServiceClient } from "../config/auth";
 
 // Проверка: существует ли пользователь (для отправки уведомлений)
 export const userExists = async (
